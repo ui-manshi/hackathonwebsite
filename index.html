@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- ── SEO Meta ── -->
+  <meta name="description"
+    content="HackNova 2026 — The ultimate 48-hour hackathon where innovation meets opportunity. Join 500+ builders, designers, and dreamers. Register now!" />
+  <meta name="keywords"
+    content="hackathon, hacknova, coding competition, tech event, innovation, AI, blockchain, web dev, India hackathon 2026" />
+  <meta name="author" content="HackNova Team" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://hacknova.io/" />
+
+  <!-- ── Open Graph / Social Sharing ── -->
+  <meta property="og:title" content="HackNova 2026 — Build. Innovate. Conquer." />
+  <meta property="og:description"
+    content="The ultimate 48-hour hackathon experience. 500+ participants. ₹5L+ prizes. Join us!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://hacknova.io/" />
+  <meta property="og:image" content="https://hacknova.io/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="HackNova 2026" />
+
+  <!-- ── Twitter Card ── -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="HackNova 2026 — Build. Innovate. Conquer." />
+  <meta name="twitter:description" content="48 hours. 500+ innovators. ₹5L+ prizes. Join HackNova 2026." />
+  <meta name="twitter:image" content="https://hacknova.io/og-image.png" />
+
+  <title>HackNova 2026 — Build. Innovate. Conquer.</title>
+
+  <!-- ── Fonts ── -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- ── Icons ── -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
+
+  <!-- ── GSAP + Plugins ── -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js" defer></script>
+
+  <!-- ── Lenis Smooth Scroll ── -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" defer></script>
+
+  <!-- ── Stylesheets ── -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       PRELOADER  (NEW)
+  ═══════════════════════════════════════════ -->
+  <div id="preloader" role="status" aria-label="Loading HackNova">
+    <div class="preloader-inner">
+      <div class="preloader-logo">
+        <span class="preloader-hex">⬡</span>
+        <span class="preloader-wordmark">Hack<span>Nova</span></span>
+      </div>
+      <div class="preloader-bar-wrap" aria-hidden="true">
+        <div class="preloader-bar" id="preloader-bar"></div>
+      </div>
+      <p class="preloader-status" id="preloader-status" aria-live="polite">Initialising…</p>
+    </div>
+    <div class="preloader-overlay" aria-hidden="true"></div>
+  </div>
+
+  <!-- ── Scroll progress bar (top) ── -->
+  <div id="page-progress" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"
+    aria-label="Page scroll progress"></div>
+
+  <!-- ── Custom cursor ── -->
+  <div id="cursor-glow" aria-hidden="true"></div>
+  <div id="cursor-dot" aria-hidden="true"></div>
+
+  <!-- ── Particle canvas ── -->
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <!-- ── Floating back-to-top ── -->
+  <button id="back-to-top-float"
+          class="back-to-top-float"
+          aria-label="Scroll back to top"
+          title="Back to top"
+          type="button">
+    <i class="ri-arrow-up-line" aria-hidden="true"></i>
+  </button>
+
+  <!-- ── Skip to content (keyboard accessibility) ── -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ═══════════════════════════════════════════
+       NAVIGATION
+  ═══════════════════════════════════════════ -->
+  <header id="navbar" role="banner">
+    <nav class="nav-container" aria-label="Main navigation">
+      <a href="#hero" class="nav-logo" aria-label="HackNova Home">
+        <span class="logo-icon" aria-hidden="true">⬡</span>
+        <span class="logo-text">Hack<span class="logo-accent">Nova</span></span>
+      </a>
+
+      <ul class="nav-links" id="nav-links" role="list">
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#themes" class="nav-link">Themes</a></li>
+        <li><a href="#timeline" class="nav-link">Timeline</a></li>
+        <li><a href="#prizes" class="nav-link">Prizes</a></li>
+        <li><a href="#faq" class="nav-link">FAQ</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+      </ul>
+
+      <a href="#contact" class="btn btn-glow nav-register" id="nav-register-btn"
+        aria-label="Register for HackNova 2026">Register Now</a>
+
+      <button class="nav-hamburger" id="hamburger" aria-label="Toggle mobile menu" aria-expanded="false"
+        aria-controls="mobile-menu">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu" role="navigation" aria-label="Mobile navigation">
+      <ul role="list">
+        <li><a href="#about" class="mobile-link">About</a></li>
+        <li><a href="#themes" class="mobile-link">Themes</a></li>
+        <li><a href="#timeline" class="mobile-link">Timeline</a></li>
+        <li><a href="#prizes" class="mobile-link">Prizes</a></li>
+        <li><a href="#faq" class="mobile-link">FAQ</a></li>
+        <li><a href="#contact" class="mobile-link">Contact</a></li>
+        <li><a href="#contact" class="btn btn-glow mobile-register">Register Now</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="main-content">
+
+    <!-- ═══════════════════════════════════════════
+         HERO
+    ═══════════════════════════════════════════ -->
+    <section id="hero" class="hero-section" aria-label="HackNova 2026 — Build. Innovate. Conquer.">
+      <div class="hero-bg-orbs" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+      </div>
+
+      <div class="hero-container">
+        <div class="hero-content" id="hero-content">
+          <div class="hero-badge" id="hero-badge">
+            <span class="badge-dot" aria-hidden="true"></span>
+            <span>Applications Open · 2026</span>
+          </div>
+
+          <h1 class="hero-title" id="hero-title">
+            <span class="hero-title-line">Build.</span>
+            <span class="hero-title-line hero-title-gradient">Innovate.</span>
+            <span class="hero-title-line">Conquer.</span>
+          </h1>
+
+          <p class="hero-description" id="hero-desc">
+            Join <strong>500+ innovators</strong> for the most electrifying 48-hour hackathon of 2026.
+            Solve real-world problems, win massive prizes, and launch your career into orbit.
+          </p>
+
+          <div class="hero-stats" id="hero-stats" aria-label="Event statistics">
+            <div class="stat-item">
+              <span class="stat-number" data-target="500" aria-label="500 plus participants">0</span><span
+                class="stat-plus" aria-hidden="true">+</span>
+              <span class="stat-label">Participants</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item">
+              <span class="stat-symbol" aria-hidden="true">₹</span><span class="stat-number" data-target="5"
+                aria-label="5 lakh plus prize pool">0</span><span class="stat-unit" aria-hidden="true">L+</span>
+              <span class="stat-label">Prize Pool</span>
+            </div>
+            <div class="stat-divider" aria-hidden="true"></div>
+            <div class="stat-item">
+              <span class="stat-number" data-target="48" aria-label="48 hour hackathon">0</span>
+              <span class="stat-label">Hour Hackathon</span>
+            </div>
+          </div>
+
+          <div class="hero-ctas" id="hero-ctas">
+            <a href="#contact" class="btn btn-glow btn-primary" aria-label="Register for HackNova 2026">
+              <i class="ri-rocket-line" aria-hidden="true"></i> Register Now
+            </a>
+            <a href="#about" class="btn btn-outline" aria-label="Learn more about HackNova">
+              <i class="ri-play-circle-line" aria-hidden="true"></i> Learn More
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-visual" id="hero-visual" aria-hidden="true">
+          <div class="hero-globe">
+            <div class="globe-ring ring-1"></div>
+            <div class="globe-ring ring-2"></div>
+            <div class="globe-ring ring-3"></div>
+            <div class="globe-core"><span>⬡</span></div>
+            <div class="globe-particle p1"></div>
+            <div class="globe-particle p2"></div>
+            <div class="globe-particle p3"></div>
+            <div class="globe-particle p4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Countdown Timer -->
+      <div class="countdown-wrapper" id="countdown-wrapper">
+        <p class="countdown-label">Event Starts In</p>
+        <div class="countdown-timer" id="countdown-timer" role="timer" aria-label="Countdown to HackNova 2026">
+          <div class="time-block">
+            <span class="time-value" id="cd-days">00</span>
+            <span class="time-unit">Days</span>
+          </div>
+          <span class="time-colon" aria-hidden="true">:</span>
+          <div class="time-block">
+            <span class="time-value" id="cd-hours">00</span>
+            <span class="time-unit">Hours</span>
+          </div>
+          <span class="time-colon" aria-hidden="true">:</span>
+          <div class="time-block">
+            <span class="time-value" id="cd-minutes">00</span>
+            <span class="time-unit">Minutes</span>
+          </div>
+          <span class="time-colon" aria-hidden="true">:</span>
+          <div class="time-block">
+            <span class="time-value" id="cd-seconds">00</span>
+            <span class="time-unit">Seconds</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scroll-indicator" aria-hidden="true">
+        <div class="scroll-mouse">
+          <div class="scroll-wheel"></div>
+        </div>
+        <span>Scroll Down</span>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         ABOUT
+    ═══════════════════════════════════════════ -->
+    <section id="about" class="about-section section-padding" aria-labelledby="about-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Who We Are</span>
+          <h2 class="section-title" id="about-heading">Why <span class="text-gradient">HackNova?</span></h2>
+          <p class="section-subtitle">HackNova isn't just a hackathon — it's a launchpad for the next generation of
+            world-changing ideas.</p>
+        </div>
+
+        <div class="about-cards" id="about-cards">
+          <article class="glass-card about-card" data-delay="0">
+            <div class="card-icon-wrap">
+              <i class="ri-flashlight-line card-icon" aria-hidden="true"></i>
+            </div>
+            <h3>Innovation First</h3>
+            <p>Push the boundaries of what's possible. We celebrate daring ideas and unconventional solutions that
+              challenge the status quo.</p>
+            <div class="card-glow-line" aria-hidden="true"></div>
+          </article>
+
+          <article class="glass-card about-card" data-delay="0.15">
+            <div class="card-icon-wrap">
+              <i class="ri-team-line card-icon" aria-hidden="true"></i>
+            </div>
+            <h3>Collaboration at Core</h3>
+            <p>Build with brilliant minds from diverse backgrounds. Teams of 2–4 members unite skills across design,
+              development, and strategy.</p>
+            <div class="card-glow-line" aria-hidden="true"></div>
+          </article>
+
+          <article class="glass-card about-card" data-delay="0.3">
+            <div class="card-icon-wrap">
+              <i class="ri-trophy-line card-icon" aria-hidden="true"></i>
+            </div>
+            <h3>Real Opportunities</h3>
+            <p>Win funding, mentorship, internships, and industry connections. The best projects get incubated and taken
+              to market.</p>
+            <div class="card-glow-line" aria-hidden="true"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         THEMES
+    ═══════════════════════════════════════════ -->
+    <section id="themes" class="themes-section section-padding" aria-labelledby="themes-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Problem Tracks</span>
+          <h2 class="section-title" id="themes-heading">Choose Your <span class="text-gradient">Theme</span></h2>
+          <p class="section-subtitle">Six cutting-edge domains. One mission: build something that matters.</p>
+        </div>
+
+        <div class="themes-grid" id="themes-grid">
+          <article class="theme-card" data-theme="ai" tabindex="0" role="button"
+            aria-label="Artificial Intelligence theme — Hot Track">
+            <div class="theme-icon-wrap"><i class="ri-brain-line" aria-hidden="true"></i></div>
+            <h3>Artificial Intelligence</h3>
+            <p>Machine learning, computer vision, NLP — build intelligent systems that think, learn, and adapt.</p>
+            <div class="theme-tag" aria-label="Hot Track">Hot Track 🔥</div>
+            <div class="theme-border" aria-hidden="true"></div>
+          </article>
+
+          <article class="theme-card" data-theme="web" tabindex="0" role="button"
+            aria-label="Web and App Development theme">
+            <div class="theme-icon-wrap"><i class="ri-global-line" aria-hidden="true"></i></div>
+            <h3>Web &amp; App Dev</h3>
+            <p>Create next-gen web platforms, PWAs, and mobile apps with delightful user experiences.</p>
+            <div class="theme-border" aria-hidden="true"></div>
+          </article>
+
+          <article class="theme-card" data-theme="blockchain" tabindex="0" role="button"
+            aria-label="Blockchain and Web3 theme">
+            <div class="theme-icon-wrap"><i class="ri-links-line" aria-hidden="true"></i></div>
+            <h3>Blockchain &amp; Web3</h3>
+            <p>Decentralized solutions, smart contracts, DeFi, NFTs — build the decentralized future.</p>
+            <div class="theme-border" aria-hidden="true"></div>
+          </article>
+
+          <article class="theme-card" data-theme="sustainability" tabindex="0" role="button"
+            aria-label="Sustainability Tech theme">
+            <div class="theme-icon-wrap"><i class="ri-leaf-line" aria-hidden="true"></i></div>
+            <h3>Sustainability Tech</h3>
+            <p>Green tech, IoT for environment, carbon tracking — hack for a planet that lives on.</p>
+            <div class="theme-border" aria-hidden="true"></div>
+          </article>
+
+          <article class="theme-card" data-theme="health" tabindex="0" role="button"
+            aria-label="HealthTech and BioTech theme">
+            <div class="theme-icon-wrap"><i class="ri-heart-pulse-line" aria-hidden="true"></i></div>
+            <h3>HealthTech &amp; BioTech</h3>
+            <p>Digital health, telemedicine, wearables, medical AI — technology that saves lives.</p>
+            <div class="theme-border" aria-hidden="true"></div>
+          </article>
+
+          <article class="theme-card" data-theme="open" tabindex="0" role="button"
+            aria-label="Open Innovation theme — Fan Favourite">
+            <div class="theme-icon-wrap"><i class="ri-lightbulb-flash-line" aria-hidden="true"></i></div>
+            <h3>Open Innovation</h3>
+            <p>No constraints. Bring your wildest idea and build the future on your own terms.</p>
+            <div class="theme-tag" aria-label="Fan Favourite">Fan Favourite ⭐</div>
+            <div class="theme-border" aria-hidden="true"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         TIMELINE
+    ═══════════════════════════════════════════ -->
+    <section id="timeline" class="timeline-section section-padding" aria-labelledby="timeline-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Schedule</span>
+          <h2 class="section-title" id="timeline-heading">Event <span class="text-gradient">Timeline</span></h2>
+          <p class="section-subtitle">Mark your calendar. Every moment counts.</p>
+        </div>
+
+        <ol class="timeline" id="timeline-list" aria-label="HackNova 2026 event schedule">
+          <div class="timeline-track" aria-hidden="true"></div>
+          <div class="timeline-progress" id="timeline-progress" aria-hidden="true"></div>
+
+          <li class="timeline-item" data-index="0">
+            <div class="timeline-dot" aria-hidden="true"></div>
+            <div class="timeline-content glass-card">
+              <time class="timeline-date" datetime="2026-04-01">April 1, 2026</time>
+              <h3>Registrations Open</h3>
+              <p>Team registrations kick off. Early birds get exclusive swag and priority mentorship slots.</p>
+            </div>
+          </li>
+
+          <li class="timeline-item" data-index="1">
+            <div class="timeline-dot" aria-hidden="true"></div>
+            <div class="timeline-content glass-card">
+              <time class="timeline-date" datetime="2026-04-20">April 20, 2026</time>
+              <h3>Registration Deadline</h3>
+              <p>Last date to register your team and submit your initial project idea brief.</p>
+            </div>
+          </li>
+
+          <li class="timeline-item" data-index="2">
+            <div class="timeline-dot" aria-hidden="true"></div>
+            <div class="timeline-content glass-card">
+              <time class="timeline-date" datetime="2026-04-25">April 25, 2026</time>
+              <h3>Pre-Hack Workshops</h3>
+              <p>Hands-on workshops on AI, cloud, and design thinking. Get ready to build!</p>
+            </div>
+          </li>
+
+          <li class="timeline-item" data-index="3">
+            <div class="timeline-dot" aria-hidden="true"></div>
+            <div class="timeline-content glass-card">
+              <time class="timeline-date" datetime="2026-05-02">May 2, 2026</time>
+              <h3>🚀 Hackathon Begins</h3>
+              <p>48 hours starts NOW. Code, collaborate, and create your best project.</p>
+            </div>
+          </li>
+
+          <li class="timeline-item" data-index="4">
+            <div class="timeline-dot" aria-hidden="true"></div>
+            <div class="timeline-content glass-card">
+              <time class="timeline-date" datetime="2026-05-04">May 4, 2026</time>
+              <h3>Final Submissions</h3>
+              <p>Submit your project demo, code repo, and presentation slides.</p>
+            </div>
+          </li>
+
+          <li class="timeline-item" data-index="5">
+            <div class="timeline-dot" aria-hidden="true"></div>
+            <div class="timeline-content glass-card">
+              <time class="timeline-date" datetime="2026-05-05">May 5, 2026</time>
+              <h3>🏆 Grand Finale</h3>
+              <p>Top teams present to expert judges. Winners announced and prizes awarded!</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         PRIZES
+    ═══════════════════════════════════════════ -->
+    <section id="prizes" class="prizes-section section-padding" aria-labelledby="prizes-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Rewards</span>
+          <h2 class="section-title" id="prizes-heading">Win Big. <span class="text-gradient">Dream Bigger.</span></h2>
+          <p class="section-subtitle">Over ₹5 Lakhs in prizes, plus mentorship, internships, and incubation support.</p>
+        </div>
+
+        <div class="prizes-podium" id="prizes-podium" role="list" aria-label="Prize winners">
+          <!-- 2nd -->
+          <article class="prize-card prize-second" id="prize-second" role="listitem"
+            aria-label="Second place prize: 1 lakh 50 thousand rupees">
+            <div class="prize-rank">2nd</div>
+            <div class="prize-medal" aria-hidden="true">🥈</div>
+            <h3>Runner Up</h3>
+            <div class="prize-amount">₹1,50,000</div>
+            <ul class="prize-perks" aria-label="Runner up prize perks">
+              <li><i class="ri-checkbox-circle-fill" aria-hidden="true"></i> Cash Prize</li>
+              <li><i class="ri-checkbox-circle-fill" aria-hidden="true"></i> Mentorship Sessions</li>
+              <li><i class="ri-checkbox-circle-fill" aria-hidden="true"></i> Cloud Credits</li>
+              <li><i class="ri-checkbox-circle-fill" aria-hidden="true"></i> Swag Kit</li>
+            </ul>
+          </article>
+
+          <!-- 1st -->
+          <article class="prize-card prize-first" id="prize-first" role="listitem"
+            aria-label="First place prize: 3 lakh rupees">
+            <div class="prize-glow-ring" aria-hidden="true"></div>
+            <div class="prize-rank">1st</div>
+            <div class="prize-medal" aria-hidden="true">🥇</div>
+            <h3>Grand Winner</h3>
+            <div class="prize-amount">₹3,00,000</div>
+            <ul class="prize-perks" aria-label="Grand winner prize perks">
+              <li><i class="ri-checkbox-circle-fill" aria-hidden="true"></i> Cash Prize</li>
+              <li><i class="ri-checkbox-circle-fill" aria-hidden="true"></i> Incubation Support</li>
+              <li><i class="ri-checkbox-circle-fill" aria-hidden="true"></i> VC Connections</li>
+              <li><i class="ri-checkbox-circle-fill" aria-hidden="true"></i> Premium Swag Kit</li>
+              <li><i class="ri-checkbox-circle-fill" aria-hidden="true"></i> Internship Offers</li>
+            </ul>
+            <a href="#contact" class="btn btn-glow btn-sm" aria-label="Register to compete for the grand prize">Compete
+              Now</a>
+          </article>
+
+          <!-- 3rd -->
+          <article class="prize-card prize-third" id="prize-third" role="listitem"
+            aria-label="Third place prize: 75 thousand rupees">
+            <div class="prize-rank">3rd</div>
+            <div class="prize-medal" aria-hidden="true">🥉</div>
+            <h3>Second Runner</h3>
+            <div class="prize-amount">₹75,000</div>
+            <ul class="prize-perks" aria-label="Second runner up prize perks">
+              <li><i class="ri-checkbox-circle-fill" aria-hidden="true"></i> Cash Prize</li>
+              <li><i class="ri-checkbox-circle-fill" aria-hidden="true"></i> Online Courses</li>
+              <li><i class="ri-checkbox-circle-fill" aria-hidden="true"></i> Swag Kit</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="special-prizes" id="special-prizes">
+          <h3 class="special-title">Special Category Awards</h3>
+          <div class="special-grid" role="list" aria-label="Special category prizes">
+            <div class="special-card" role="listitem">
+              <i class="ri-robot-line" aria-hidden="true"></i>
+              <span>Best AI Project</span>
+              <strong>₹25,000</strong>
+            </div>
+            <div class="special-card" role="listitem">
+              <i class="ri-heart-line" aria-hidden="true"></i>
+              <span>Best Social Impact</span>
+              <strong>₹25,000</strong>
+            </div>
+            <div class="special-card" role="listitem">
+              <i class="ri-palette-line" aria-hidden="true"></i>
+              <span>Best Design</span>
+              <strong>₹25,000</strong>
+            </div>
+            <div class="special-card" role="listitem">
+              <i class="ri-user-star-line" aria-hidden="true"></i>
+              <span>Rookie Award</span>
+              <strong>₹10,000</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         FAQ
+    ═══════════════════════════════════════════ -->
+    <section id="faq" class="faq-section section-padding" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Got Questions?</span>
+          <h2 class="section-title" id="faq-heading">Frequently <span class="text-gradient">Asked</span></h2>
+          <p class="section-subtitle">Everything you need to know before you register.</p>
+        </div>
+
+        <div class="faq-list" id="faq-list" role="list">
+          <div class="faq-item glass-card" role="listitem">
+            <button class="faq-question" aria-expanded="false" id="faq-q1" aria-controls="faq-a1">
+              <span>Who can participate in HackNova 2026?</span>
+              <i class="ri-add-line faq-icon" aria-hidden="true"></i>
+            </button>
+            <div class="faq-answer" id="faq-a1" role="region" aria-labelledby="faq-q1" hidden>
+              <p>HackNova is open to all students (undergraduate, postgraduate, and PhD) from any college or university
+                across India. Working professionals are also welcome in special open tracks.</p>
+            </div>
+          </div>
+
+          <div class="faq-item glass-card" role="listitem">
+            <button class="faq-question" aria-expanded="false" id="faq-q2" aria-controls="faq-a2">
+              <span>What is the team size requirement?</span>
+              <i class="ri-add-line faq-icon" aria-hidden="true"></i>
+            </button>
+            <div class="faq-answer" id="faq-a2" role="region" aria-labelledby="faq-q2" hidden>
+              <p>Teams must consist of 2 to 4 members. Solo participation is not allowed. You can form cross-college
+                teams, and we also have a team-forming event before the hackathon for those without a team.</p>
+            </div>
+          </div>
+
+          <div class="faq-item glass-card" role="listitem">
+            <button class="faq-question" aria-expanded="false" id="faq-q3" aria-controls="faq-a3">
+              <span>Is there a registration fee?</span>
+              <i class="ri-add-line faq-icon" aria-hidden="true"></i>
+            </button>
+            <div class="faq-answer" id="faq-a3" role="region" aria-labelledby="faq-q3" hidden>
+              <p>Absolutely free! HackNova 2026 has zero registration fees. We believe financial constraints should
+                never stop brilliant minds from innovating.</p>
+            </div>
+          </div>
+
+          <div class="faq-item glass-card" role="listitem">
+            <button class="faq-question" aria-expanded="false" id="faq-q4" aria-controls="faq-a4">
+              <span>Will accommodation and food be provided?</span>
+              <i class="ri-add-line faq-icon" aria-hidden="true"></i>
+            </button>
+            <div class="faq-answer" id="faq-a4" role="region" aria-labelledby="faq-q4" hidden>
+              <p>Yes! All registered participants will receive meals and light refreshments throughout the 48-hour
+                event. Dormitory-style accommodation will be arranged for outstation participants.</p>
+            </div>
+          </div>
+
+          <div class="faq-item glass-card" role="listitem">
+            <button class="faq-question" aria-expanded="false" id="faq-q5" aria-controls="faq-a5">
+              <span>What should I bring to the hackathon?</span>
+              <i class="ri-add-line faq-icon" aria-hidden="true"></i>
+            </button>
+            <div class="faq-answer" id="faq-a5" role="region" aria-labelledby="faq-q5" hidden>
+              <p>Bring your laptop, chargers, student ID, and your best problem-solving mindset. We'll provide
+                high-speed internet, power strips, and all the coffee you need!</p>
+            </div>
+          </div>
+
+          <div class="faq-item glass-card" role="listitem">
+            <button class="faq-question" aria-expanded="false" id="faq-q6" aria-controls="faq-a6">
+              <span>How are projects evaluated?</span>
+              <i class="ri-add-line faq-icon" aria-hidden="true"></i>
+            </button>
+            <div class="faq-answer" id="faq-a6" role="region" aria-labelledby="faq-q6" hidden>
+              <p>Projects are judged on Innovation (25%), Technical Complexity (25%), Impact &amp; Scalability (25%),
+                and Presentation (25%). A panel of industry experts will evaluate all finalists.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════
+         CONTACT / REGISTER
+    ═══════════════════════════════════════════ -->
+    <section id="contact" class="contact-section section-padding" aria-labelledby="contact-heading">
+      <div class="container">
+        <div class="contact-wrapper">
+          <div class="contact-info" id="contact-info">
+            <span class="section-tag">Get Involved</span>
+            <h2 class="section-title" id="contact-heading">Ready to <span class="text-gradient">Launch?</span></h2>
+            <p>Secure your spot at HackNova 2026 before registrations close. Spots are limited — act fast!</p>
+
+            <address class="contact-details">
+              <a href="mailto:hello@hacknova.io" class="contact-detail-item" aria-label="Email us at hello@hacknova.io">
+                <i class="ri-mail-line" aria-hidden="true"></i>
+                <span>hello@hacknova.io</span>
+              </a>
+              <a href="tel:+919999999999" class="contact-detail-item" aria-label="Call us at plus 91 99999 99999">
+                <i class="ri-phone-line" aria-hidden="true"></i>
+                <span>+91 99999 99999</span>
+              </a>
+              <div class="contact-detail-item">
+                <i class="ri-map-pin-line" aria-hidden="true"></i>
+                <span>IIT Innovation Hub, New Delhi, India</span>
+              </div>
+            </address>
+
+            <div class="contact-social" aria-label="Social media links">
+              <a href="#" class="social-icon" aria-label="Follow us on Twitter / X"><i class="ri-twitter-x-line"
+                  aria-hidden="true"></i></a>
+              <a href="#" class="social-icon" aria-label="Follow us on Instagram"><i class="ri-instagram-line"
+                  aria-hidden="true"></i></a>
+              <a href="#" class="social-icon" aria-label="Connect on LinkedIn"><i class="ri-linkedin-line"
+                  aria-hidden="true"></i></a>
+              <a href="#" class="social-icon" aria-label="Join our Discord"><i class="ri-discord-line"
+                  aria-hidden="true"></i></a>
+              <a href="#" class="social-icon" aria-label="View our GitHub"><i class="ri-github-line"
+                  aria-hidden="true"></i></a>
+            </div>
+          </div>
+
+          <div class="contact-form-wrap glass-card" id="contact-form-wrap">
+            <h3>Register Your Team</h3>
+            <form id="register-form" novalidate aria-label="Team registration form">
+
+              <div class="form-group">
+                <label for="team-name">Team Name <span aria-hidden="true" class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <i class="ri-group-line" aria-hidden="true"></i>
+                  <input type="text" id="team-name" name="team-name" placeholder="Enter your team name" required
+                    autocomplete="organization" aria-required="true" aria-describedby="team-name-error" />
+                </div>
+                <span class="form-error" id="team-name-error" role="alert" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="leader-name">Team Leader Name <span aria-hidden="true" class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <i class="ri-user-line" aria-hidden="true"></i>
+                  <input type="text" id="leader-name" name="leader-name" placeholder="Your full name" required
+                    autocomplete="name" aria-required="true" aria-describedby="leader-name-error" />
+                </div>
+                <span class="form-error" id="leader-name-error" role="alert" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="leader-email">Email Address <span aria-hidden="true" class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <i class="ri-mail-line" aria-hidden="true"></i>
+                  <input type="email" id="leader-email" name="leader-email" placeholder="you@college.edu" required
+                    autocomplete="email" aria-required="true" aria-describedby="leader-email-error" />
+                </div>
+                <span class="form-error" id="leader-email-error" role="alert" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="college">College / University <span aria-hidden="true" class="req-star">*</span></label>
+                <div class="input-wrap">
+                  <i class="ri-building-line" aria-hidden="true"></i>
+                  <input type="text" id="college" name="college" placeholder="Your institution name" required
+                    autocomplete="organization" aria-required="true" aria-describedby="college-error" />
+                </div>
+                <span class="form-error" id="college-error" role="alert" aria-live="polite"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="theme-select">Preferred Theme <span aria-hidden="true" class="req-star">*</span></label>
+                <div class="input-wrap select-wrap">
+                  <i class="ri-apps-line" aria-hidden="true"></i>
+                  <select id="theme-select" name="theme" required aria-required="true"
+                    aria-describedby="theme-select-error">
+                    <option value="" disabled selected>Select a theme</option>
+                    <option value="ai">Artificial Intelligence</option>
+                    <option value="web">Web &amp; App Development</option>
+                    <option value="blockchain">Blockchain &amp; Web3</option>
+                    <option value="sustainability">Sustainability Tech</option>
+                    <option value="health">HealthTech &amp; BioTech</option>
+                    <option value="open">Open Innovation</option>
+                  </select>
+                </div>
+                <span class="form-error" id="theme-select-error" role="alert" aria-live="polite"></span>
+              </div>
+
+              <button type="submit" class="btn btn-glow btn-submit" id="submit-btn"
+                aria-label="Submit team registration">
+                <span class="btn-text"><i class="ri-rocket-line" aria-hidden="true"></i> Submit Registration</span>
+                <span class="btn-loader" aria-hidden="true"></span>
+              </button>
+            </form>
+
+            <div class="form-success" id="form-success" aria-live="polite" aria-atomic="true">
+              <div class="success-icon" aria-hidden="true">🚀</div>
+              <h4>You're Registered!</h4>
+              <p>We'll send confirmation details to your email. Get ready to hack!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER
+  ═══════════════════════════════════════════ -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="#hero" class="nav-logo footer-logo" aria-label="Back to HackNova home">
+            <span class="logo-icon" aria-hidden="true">⬡</span>
+            <span class="logo-text">Hack<span class="logo-accent">Nova</span></span>
+          </a>
+          <p>The premier hackathon experience. Build the future, one line at a time.</p>
+        </div>
+
+        <div class="footer-links-group">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="#about">About</a></li>
+            <li><a href="#themes">Themes</a></li>
+            <li><a href="#timeline">Timeline</a></li>
+            <li><a href="#prizes">Prizes</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-group">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="#">Code of Conduct</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links-group">
+          <h4>Connect</h4>
+          <div class="footer-socials" aria-label="Social media links">
+            <a href="#" aria-label="Twitter / X"><i class="ri-twitter-x-line" aria-hidden="true"></i></a>
+            <a href="#" aria-label="Instagram"><i class="ri-instagram-line" aria-hidden="true"></i></a>
+            <a href="#" aria-label="LinkedIn"><i class="ri-linkedin-line" aria-hidden="true"></i></a>
+            <a href="#" aria-label="Discord"><i class="ri-discord-line" aria-hidden="true"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 HackNova. All rights reserved. Made with <span class="heart" aria-label="love">❤️</span> for
+          hackers.</p>
+        <a href="#hero" class="back-to-top" id="back-to-top" aria-label="Scroll back to top" title="Back to top">
+          <i class="ri-arrow-up-line" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ── Skip-to-content link (accessibility) ── -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
