@@ -494,6 +494,7 @@ function initMobileMenu() {
     const open = !menu.classList.contains('open');
     menu.classList.toggle('open', open);
     btn.classList.toggle('open', open);
+    btn.classList.toggle('active', open);   // CSS animates the X on .active
     btn.setAttribute('aria-expanded', String(open));
   });
 
