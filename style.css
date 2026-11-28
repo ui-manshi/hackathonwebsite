@@ -46,6 +46,29 @@ html {
     overflow-x: hidden;
 }
 
+/* Lenis requirements. Without these, CSS scroll-behavior:smooth fights Lenis and
+   every wheel tick gets double-smoothed (a major source of scroll lag). */
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+
+.lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+    overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+    pointer-events: none;
+}
+
 body {
     font-family: var(--font-body);
     background-color: var(--bg-primary);
@@ -233,6 +256,8 @@ body {
 /* ===== CUSTOM CURSOR ===== */
 #cursor-glow {
     position: fixed;
+    top: 0;
+    left: 0;
     width: 300px;
     height: 300px;
     border-radius: 50%;
@@ -241,11 +266,13 @@ body {
     z-index: 9998;
     transform: translate(-50%, -50%);
     transition: opacity 0.3s;
-    will-change: left, top;
+    will-change: transform;
 }
 
 #cursor-dot {
     position: fixed;
+    top: 0;
+    left: 0;
     width: 10px;
     height: 10px;
     background: var(--accent-cyan);
@@ -253,9 +280,15 @@ body {
     pointer-events: none;
     z-index: 9999;
     transform: translate(-50%, -50%);
-    transition: transform 0.1s, width 0.3s, height 0.3s, background 0.3s;
+    transition: width 0.3s, height 0.3s, background 0.3s, opacity 0.2s;
     box-shadow: 0 0 15px var(--accent-cyan);
-    will-change: left, top;
+    will-change: transform;
+}
+
+#cursor-dot.cursor-hover {
+    width: 36px;
+    height: 36px;
+    background: rgba(0, 245, 255, 0.25);
 }
 
 /* ===== PARTICLE CANVAS ===== */
@@ -292,8 +325,8 @@ body {
 .glass-card {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-radius: var(--radius-lg);
     position: relative;
     overflow: hidden;
@@ -328,7 +361,6 @@ body {
     white-space: nowrap;
     isolation: isolate;
     /* GPU hint */
-    will-change: transform, box-shadow;
 }
 
 .btn::after {
@@ -438,13 +470,12 @@ body {
     z-index: 1000;
     transition: background var(--transition), box-shadow var(--transition), backdrop-filter var(--transition);
     padding: 0;
-    will-change: background;
 }
 
 #navbar.scrolled {
     background: rgba(15, 15, 26, 0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 2px 40px rgba(0, 0, 0, 0.5);
     border-bottom: 1px solid var(--glass-border);
 }
@@ -594,7 +625,7 @@ body {
     left: 0;
     right: 0;
     background: rgba(15, 15, 26, 0.97);
-    backdrop-filter: blur(30px);
+    backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--glass-border);
     max-height: 0;
     overflow: hidden;
@@ -735,7 +766,6 @@ body {
 .orb {
     position: absolute;
     border-radius: 50%;
-    filter: blur(80px);
     animation: orbFloat 8s ease-in-out infinite;
     will-change: transform;
 }
@@ -1014,7 +1044,6 @@ body {
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    will-change: transform;
 }
 
 .p1 {
@@ -1073,7 +1102,7 @@ body {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-xl);
-    backdrop-filter: blur(20px);
+    backdrop-filter: blur(12px);
 }
 
 .countdown-label {
@@ -1220,7 +1249,6 @@ body {
 .about-card {
     padding: 40px 32px;
     transition: transform var(--transition), box-shadow var(--transition);
-    will-change: transform;
 }
 
 .about-card:hover {
@@ -1310,7 +1338,6 @@ body {
     position: relative;
     overflow: hidden;
     transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
-    will-change: transform;
 }
 
 .theme-card::before {
@@ -1521,12 +1548,11 @@ body {
     border-radius: var(--radius-xl);
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
-    backdrop-filter: blur(20px);
+    backdrop-filter: blur(12px);
     text-align: center;
     position: relative;
     overflow: hidden;
     transition: transform var(--transition), box-shadow var(--transition);
-    will-change: transform;
 }
 
 .prize-card:hover {
@@ -1662,7 +1688,6 @@ body {
     align-items: center;
     gap: 8px;
     transition: var(--transition);
-    will-change: transform;
 }
 
 .special-card:hover {
@@ -2705,4 +2730,69 @@ body {
     .preloader-hex {
         animation: none;
     }
+}
+
+/* ═════════════════════════════════════════════
+   PERFORMANCE + MISSING STATES (added in bug-fix pass)
+═════════════════════════════════════════════ */
+
+/* Low-end devices: no backdrop blur, no decorative infinite animations */
+.perf-low *,
+.perf-low *::before,
+.perf-low *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.perf-low .orb,
+.perf-low .globe-ring,
+.perf-low .globe-particle {
+    animation: none !important;
+}
+
+/* Hero scrolled out of view: stop its infinite animations */
+.hero-paused *,
+.hero-paused *::before,
+.hero-paused *::after {
+    animation-play-state: paused !important;
+}
+
+/* Static starfield used when the canvas particles are disabled (JS adds .css-starfield) */
+body.css-starfield::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.5;
+    background-image:
+        radial-gradient(1px 1px at 20px 30px, rgba(255, 255, 255, 0.6), transparent),
+        radial-gradient(1px 1px at 120px 90px, rgba(0, 245, 255, 0.5), transparent),
+        radial-gradient(1.5px 1.5px at 200px 150px, rgba(108, 99, 255, 0.6), transparent);
+    background-size: 240px 200px;
+}
+
+/* Classes the JS toggles but that had no CSS: confetti, input shake, seconds tick */
+@keyframes confettiPop {
+    0%   { transform: translate(0, 0) rotate(0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) rotate(540deg) scale(0.4); opacity: 0; }
+}
+
+@keyframes inputShake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+}
+
+.shake {
+    animation: inputShake 0.4s ease;
+}
+
+@keyframes secondTick {
+    from { opacity: 0.45; transform: translateY(-8%); }
+    to   { opacity: 1;    transform: translateY(0); }
+}
+
+.time-value.tick {
+    animation: secondTick 0.3s ease-out;
 }

@@ -45,6 +45,7 @@
 let lenis = null;
 let particleRafId = null;
 let tabHidden = false;
+let particleStart = null;   // set by initParticleCanvas so the loop can resume after tab switch
 
 /* ─────────────────────────────────────────────────────────
    DEVICE CAPABILITY DETECTION
@@ -75,6 +76,8 @@ const device = (() => {
     cores,
   };
 })();
+
+document.documentElement.classList.add(device.isLow ? 'perf-low' : device.isMid ? 'perf-mid' : 'perf-high');
 
 /* ─────────────────────────────────────────────────────────
    SINGLE RAF-BATCHED SCROLL DISPATCHER
@@ -136,6 +139,7 @@ function initVisibilityPause() {
     } else {
       if (lenis) lenis.start();
       if (typeof gsap !== 'undefined') gsap.globalTimeline.resume();
+      if (particleStart) particleStart();
     }
   });
 }
@@ -168,7 +172,10 @@ function initPreloader(onComplete) {
   };
   run();
 
+  let finished = false;
   function hide() {
+    if (finished) return;   // 'load' AND the fallback timer both call this; boot must run once
+    finished = true;
     if (bar) bar.style.width = '100%';
     setTimeout(() => {
       if (typeof gsap !== 'undefined') {
@@ -250,42 +257,48 @@ function initCursor() {
   if (!dot) return;
 
   let mx = 0, my = 0;
-  let gx = 0,  gy = 0;
-  let glowRafId = null;
+  let gx = 0, gy = 0;
+  let glowRunning = false;
+  let seen = false;
+  dot.style.opacity = '0';
+  if (glowEl) glowEl.style.opacity = '0';
 
-  // Raw mouse position — no throttle needed, just store
-  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
-
-  // Dot: set position immediately on next paint
+  // transform (compositor-only) instead of left/top (forces layout every frame)
   const moveDot = rafThrottle(() => {
-    dot.style.left = mx + 'px';
-    dot.style.top  = my + 'px';
+    dot.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
   });
-  document.addEventListener('mousemove', moveDot, { passive: true });
 
-  // Glow: lerp in its own RAF loop (cheap, no GSAP overhead)
-  if (glowEl) {
-    function lerpGlow() {
-      if (tabHidden) { glowRafId = requestAnimationFrame(lerpGlow); return; }
-      const ease = 0.07;
-      gx += (mx - gx) * ease;
-      gy += (my - gy) * ease;
-      glowEl.style.left = gx + 'px';
-      glowEl.style.top  = gy + 'px';
-      glowRafId = requestAnimationFrame(lerpGlow);
-    }
-    lerpGlow();
+  // Glow lerp loop only runs while it is still catching up, then stops itself
+  function lerpGlow() {
+    if (tabHidden) { glowRunning = false; return; }
+    gx += (mx - gx) * 0.07;
+    gy += (my - gy) * 0.07;
+    glowEl.style.transform = `translate3d(${gx}px, ${gy}px, 0) translate(-50%, -50%)`;
+    if (Math.abs(mx - gx) < 0.2 && Math.abs(my - gy) < 0.2) { glowRunning = false; return; }
+    requestAnimationFrame(lerpGlow);
   }
 
-  // Expand on interactives via CSS class — zero JS per-frame cost
-  const hoverClass = 'cursor-hover';
-  document.querySelectorAll('a, button, .theme-card, .about-card, .prize-card, .faq-question, input, select').forEach(el => {
-    el.addEventListener('mouseenter', () => dot.classList.add(hoverClass),    { passive: true });
-    el.addEventListener('mouseleave', () => dot.classList.remove(hoverClass), { passive: true });
-  });
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    if (!seen) {
+      seen = true; gx = mx; gy = my;
+      dot.style.opacity = '1';
+      if (glowEl) glowEl.style.opacity = '1';
+    }
+    moveDot();
+    if (glowEl && !glowRunning) { glowRunning = true; requestAnimationFrame(lerpGlow); }
+  }, { passive: true });
 
-  document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; }, { passive: true });
-  document.addEventListener('mouseenter', () => { dot.style.opacity = '1'; }, { passive: true });
+  // One delegated listener instead of 4 listeners on every interactive element
+  const HOVER_SEL = 'a, button, input, select, textarea, .theme-card, .about-card, .prize-card, .faq-question';
+  document.addEventListener('mouseover', e => {
+    dot.classList.toggle('cursor-hover', !!(e.target.closest && e.target.closest(HOVER_SEL)));
+  }, { passive: true });
+
+  // 'mouseleave' on document never fires; use the root element
+  const root = document.documentElement;
+  root.addEventListener('mouseleave', () => { dot.style.opacity = '0'; }, { passive: true });
+  root.addEventListener('mouseenter', () => { if (seen) dot.style.opacity = '1'; }, { passive: true });
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -353,15 +366,21 @@ function initParticleCanvas() {
   // Limit connections per particle to avoid O(n²) on mid-end
   const MAX_LINKS_PER_PARTICLE = device.isHigh ? COUNT : 5;
 
+  // Precompute fill strings (was building a string per dot per frame)
+  const FILLS = Array.from({ length: COUNT }, (_, i) => COLORS[pc[i]] + pa[i].toFixed(2) + ')');
+
+  // Lines are batched into 3 alpha buckets -> 3 stroke() calls per frame
+  // instead of one beginPath/stroke per line (up to ~2000 on high-end).
+  const LINE_ALPHA = [0.035, 0.07, 0.1];
+  const buckets = [[], [], []];
+
   function drawFrame() {
     ctx.clearRect(0, 0, W, H);
 
-    // Update + draw dots
     for (let i = 0; i < COUNT; i++) {
       px[i] += pvx[i];
       py[i] += pvy[i];
 
-      // Wrap edges
       if (px[i] < -5)     { px[i] = W + 5; }
       if (px[i] > W + 5)  { px[i] = -5;    }
       if (py[i] < -5)     { py[i] = H + 5; }
@@ -369,12 +388,13 @@ function initParticleCanvas() {
 
       ctx.beginPath();
       ctx.arc(px[i], py[i], pr[i], 0, 6.283185);
-      ctx.fillStyle = COLORS[pc[i]] + pa[i] + ')';
+      ctx.fillStyle = FILLS[i];
       ctx.fill();
     }
 
-    // Draw connections — limited per particle to control cost
     if (!device.isMid || device.isHigh) {
+      buckets[0].length = buckets[1].length = buckets[2].length = 0;
+
       for (let i = 0; i < COUNT; i++) {
         let links = 0;
         for (let j = i + 1; j < COUNT && links < MAX_LINKS_PER_PARTICLE; j++) {
@@ -382,26 +402,36 @@ function initParticleCanvas() {
           const dy = py[i] - py[j];
           const d2 = dx * dx + dy * dy;
           if (d2 < MAX_DIST2) {
-            // Avoid sqrt: approximate alpha linearly from d²
-            const alpha = (1 - d2 / MAX_DIST2) * 0.1;
-            ctx.beginPath();
-            ctx.strokeStyle = `rgba(108,99,255,${alpha.toFixed(3)})`;
-            ctx.lineWidth   = 0.5;
-            ctx.moveTo(px[i], py[i]);
-            ctx.lineTo(px[j], py[j]);
-            ctx.stroke();
+            const a = 1 - d2 / MAX_DIST2;
+            buckets[a > 0.66 ? 2 : a > 0.33 ? 1 : 0].push(px[i], py[i], px[j], py[j]);
             links++;
           }
         }
       }
+
+      ctx.lineWidth = 0.5;   // canvas resize resets context state, so set it every frame
+      for (let b = 0; b < 3; b++) {
+        const seg = buckets[b];
+        if (!seg.length) continue;
+        ctx.beginPath();
+        for (let k = 0; k < seg.length; k += 4) {
+          ctx.moveTo(seg[k], seg[k + 1]);
+          ctx.lineTo(seg[k + 2], seg[k + 3]);
+        }
+        ctx.strokeStyle = `rgba(108,99,255,${LINE_ALPHA[b]})`;
+        ctx.stroke();
+      }
     }
   }
 
+  // Loop stops completely while the tab is hidden (was: kept scheduling rAF forever)
   function loop() {
-    if (!tabHidden) drawFrame();
+    if (tabHidden) { particleRafId = null; return; }
+    drawFrame();
     particleRafId = requestAnimationFrame(loop);
   }
-  loop();
+  particleStart = () => { if (!particleRafId) particleRafId = requestAnimationFrame(loop); };
+  particleStart();
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -413,24 +443,37 @@ function initNavbar() {
   const links    = Array.from(document.querySelectorAll('.nav-link, .mobile-link'));
   if (!navbar) return;
 
-  // Cache section tops once; refresh on resize
+  // Cache section tops. offsetTop is relative to the offsetParent, so it was wrong for
+  // nested sections; also goes stale when fonts/images/accordions change page height.
   let sectionTops = [];
   function cacheTops() {
-    sectionTops = sections.map(s => ({ id: s.id, top: s.offsetTop }));
+    const sy = window.scrollY;
+    sectionTops = sections.map(s => ({ id: s.id, top: s.getBoundingClientRect().top + sy }));
   }
   cacheTops();
-  window.addEventListener('resize', rafThrottle(cacheTops), { passive: true });
+  const recache = rafThrottle(cacheTops);
+  window.addEventListener('resize', recache, { passive: true });
+  window.addEventListener('load', recache, { once: true });
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(recache).observe(document.body);
 
-  onScroll(() => {
+  let lastCurrent = null, lastScrolled = null;
+  function update() {
     const sy = window.scrollY;
-    navbar.classList.toggle('scrolled', sy > 60);
+    const scrolled = sy > 60;
+    if (scrolled !== lastScrolled) { navbar.classList.toggle('scrolled', scrolled); lastScrolled = scrolled; }
 
     let current = '';
     for (let i = sectionTops.length - 1; i >= 0; i--) {
       if (sy >= sectionTops[i].top - 160) { current = sectionTops[i].id; break; }
     }
-    links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === `#${current}`));
-  });
+    // Only touch the DOM when the active section actually changes
+    if (current !== lastCurrent) {
+      lastCurrent = current;
+      links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === `#${current}`));
+    }
+  }
+  onScroll(update);
+  update();   // correct state on load / when restoring a scrolled position
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -527,33 +570,32 @@ function initHeroParallax() {
 
   const hero   = document.getElementById('hero');
   const visual = document.getElementById('hero-visual');
-  const orbs   = document.querySelectorAll('.orb-1, .glow-1, .orb-2, .glow-2, .orb-3, .glow-3');
-  if (!hero) return;
+  if (!hero || !visual) return;
+
+  // NOTE: the background orbs used to be tweened here too, but they already run a CSS
+  // keyframe animation (orbFloat) and CSS animations override inline transforms, so those
+  // tweens had no visible effect and just burned CPU on every mouse move.
+  gsap.set(visual, { transformPerspective: 800 });
+  const rotY = gsap.quickTo(visual, 'rotationY', { duration: 0.5, ease: 'power2.out' });
+  const rotX = gsap.quickTo(visual, 'rotationX', { duration: 0.5, ease: 'power2.out' });
 
   const onMove = rafThrottle(e => {
     const { left, top, width, height } = hero.getBoundingClientRect();
-    const rx = (e.clientX - left) / width  - 0.5;
-    const ry = (e.clientY - top)  / height - 0.5;
-
-    // Set will-change just before moving, drop after
-    if (visual) {
-      visual.style.willChange = 'transform';
-      gsap.to(visual, { rotationY: rx * 14, rotationX: -ry * 10, transformPerspective: 800, duration: 0.5, ease: 'power2.out',
-        onComplete: () => { visual.style.willChange = 'auto'; } });
-    }
-
-    orbs.forEach((orb, idx) => {
-      const factor = idx % 2 === 0 ? -1 : 1;
-      const mag    = 25 - idx * 5;
-      gsap.to(orb, { x: rx * mag * factor, y: ry * mag * factor, duration: 1.1, ease: 'power2.out', overwrite: 'auto' });
-    });
+    rotY(((e.clientX - left) / width  - 0.5) * 14);
+    rotX(-((e.clientY - top)  / height - 0.5) * 10);
   });
 
   hero.addEventListener('mousemove', onMove, { passive: true });
-  hero.addEventListener('mouseleave', () => {
-    if (visual) gsap.to(visual, { rotationY: 0, rotationX: 0, duration: 0.9, ease: 'elastic.out(1, 0.5)' });
-    orbs.forEach(orb => gsap.to(orb, { x: 0, y: 0, duration: 1.2, ease: 'power2.out', overwrite: 'auto' }));
-  });
+  hero.addEventListener('mouseleave', () => { rotY(0); rotX(0); });
+}
+
+/* Pause the hero's infinite CSS animations while it is scrolled out of view */
+function initHeroPause() {
+  const hero = document.getElementById('hero');
+  if (!hero || typeof IntersectionObserver === 'undefined') return;
+  new IntersectionObserver(([entry]) => {
+    hero.classList.toggle('hero-paused', !entry.isIntersecting);
+  }, { threshold: 0 }).observe(hero);
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -609,10 +651,11 @@ function initCountdown() {
    OPTIMISED: IntersectionObserver instead of ScrollTrigger
 ═══════════════════════════════════════════════════════ */
 function initStatsCounter() {
-  if (device.reducedMotion) return;
-
   const els = document.querySelectorAll('.stat-number[data-target]');
   if (!els.length) return;
+
+  // Reduced motion: show final values instead of leaving them at "0"
+  if (device.reducedMotion) { els.forEach(el => { el.textContent = el.dataset.target; }); return; }
 
   const obs = new IntersectionObserver(entries => {
     entries.forEach(entry => {
@@ -659,76 +702,39 @@ function initScrollReveal() {
 
   gsap.registerPlugin(ScrollTrigger);
 
-  // ── BATCH: About cards
-  ScrollTrigger.batch('.about-card', {
-    onEnter: batch => gsap.fromTo(batch,
-      { opacity: 0, y: 50, scale: 0.95 },
-      { opacity: 1, y: 0,  scale: 1, stagger: 0.14, duration: 0.7, ease: 'power3.out',
-        onStart: () => batch.forEach(el => { el.style.willChange = 'transform, opacity'; }),
-        onComplete: () => batch.forEach(el => { el.style.willChange = 'auto'; }),
-      }),
-    start: 'top 85%', once: true,
-  });
-
-  // ── BATCH: Theme cards
-  ScrollTrigger.batch('.theme-card', {
-    onEnter: batch => gsap.fromTo(batch,
-      { opacity: 0, y: 55, scale: 0.93 },
-      { opacity: 1, y: 0,  scale: 1, stagger: 0.1, duration: 0.65, ease: 'back.out(1.3)',
-        onStart: () => batch.forEach(el => { el.style.willChange = 'transform, opacity'; }),
-        onComplete: () => batch.forEach(el => { el.style.willChange = 'auto'; }),
-      }),
-    start: 'top 85%', once: true,
-  });
-
-  // ── BATCH: Timeline items
-  ScrollTrigger.batch('.timeline-item, .tl-item', {
-    onEnter: batch => gsap.fromTo(batch,
-      { opacity: 0, x: -40 },
-      { opacity: 1, x: 0, stagger: 0.12, duration: 0.65, ease: 'power3.out',
-        onStart: () => batch.forEach(el => { el.style.willChange = 'transform, opacity'; el.classList.add('active'); }),
-        onComplete: () => batch.forEach(el => { el.style.willChange = 'auto'; }),
-      }),
-    onLeaveBack: batch => batch.forEach(el => el.classList.remove('active')),
-    start: 'top 88%', once: true,
-  });
-
-  // ── BATCH: Prize cards
-  ScrollTrigger.batch('.prize-card', {
-    onEnter: batch => gsap.fromTo(batch,
-      { opacity: 0, y: 60, scale: 0.9 },
-      { opacity: 1, y: 0,  scale: 1, stagger: 0.15, duration: 0.8, ease: 'back.out(1.5)',
-        onStart: () => batch.forEach(el => { el.style.willChange = 'transform, opacity'; }),
-        onComplete: () => batch.forEach(el => { el.style.willChange = 'auto'; }),
-      }),
-    start: 'top 83%', once: true,
-  });
-
-  // ── BATCH: Special cards
-  ScrollTrigger.batch('.special-card, .special-item', {
-    onEnter: batch => gsap.fromTo(batch,
-      { opacity: 0, y: 35 },
-      { opacity: 1, y: 0, stagger: 0.1, duration: 0.55, ease: 'power3.out' }),
-    start: 'top 88%', once: true,
-  });
-
-  // ── BATCH: FAQ items
-  ScrollTrigger.batch('.faq-item', {
-    onEnter: batch => gsap.fromTo(batch,
-      { opacity: 0, y: 30 },
-      { opacity: 1, y: 0, stagger: 0.09, duration: 0.55, ease: 'power3.out' }),
-    start: 'top 88%', once: true,
-  });
-
-  // ── Section headers (single trigger per section)
-  document.querySelectorAll('.section-header, .section-tag, .section-title, .section-sub').forEach(el => {
-    ScrollTrigger.create({
-      trigger: el,
-      start: 'top 88%',
-      once: true,
-      onEnter: () => gsap.fromTo(el, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.65, ease: 'power3.out' }),
+  // Hide FIRST, reveal on enter. The old code used fromTo() inside onEnter, so each
+  // element was fully visible until its trigger fired, then snapped to opacity 0 and
+  // faded back in (a visible flash on every card/section).
+  function revealBatch(targets, from, to, start, extra) {
+    const els = gsap.utils.toArray(targets);
+    if (!els.length) return;
+    gsap.set(els, from);
+    ScrollTrigger.batch(els, {
+      start, once: true,
+      onEnter: batch => {
+        if (extra) extra(batch);
+        gsap.to(batch, {
+          ...to, opacity: 1, overwrite: 'auto',
+          onStart:    () => batch.forEach(el => { el.style.willChange = 'transform, opacity'; }),
+          onComplete: () => batch.forEach(el => { el.style.willChange = 'auto'; }),
+        });
+      },
     });
-  });
+  }
+
+  revealBatch('.about-card',  { opacity: 0, y: 50, scale: 0.95 }, { y: 0, scale: 1, stagger: 0.14, duration: 0.7,  ease: 'power3.out'     }, 'top 85%');
+  revealBatch('.theme-card',  { opacity: 0, y: 55, scale: 0.93 }, { y: 0, scale: 1, stagger: 0.10, duration: 0.65, ease: 'back.out(1.3)'  }, 'top 85%');
+  revealBatch('.timeline-item, .tl-item', { opacity: 0, x: -40 }, { x: 0, stagger: 0.12, duration: 0.65, ease: 'power3.out' }, 'top 88%',
+    batch => batch.forEach(el => el.classList.add('active')));
+  revealBatch('.prize-card',  { opacity: 0, y: 60, scale: 0.9  }, { y: 0, scale: 1, stagger: 0.15, duration: 0.8,  ease: 'back.out(1.5)'  }, 'top 83%');
+  revealBatch('.special-card, .special-item', { opacity: 0, y: 35 }, { y: 0, stagger: 0.10, duration: 0.55, ease: 'power3.out' }, 'top 88%');
+  revealBatch('.faq-item',    { opacity: 0, y: 30 },              { y: 0, stagger: 0.09, duration: 0.55, ease: 'power3.out' }, 'top 88%');
+
+  // Section headings. Previously .section-header AND the .section-tag/.section-title
+  // nested inside it were each animated, so everything faded in twice.
+  const headings = gsap.utils.toArray('.section-header, .section-tag, .section-title, .section-sub')
+    .filter(el => el.classList.contains('section-header') || !el.closest('.section-header'));
+  revealBatch(headings, { opacity: 0, y: 30 }, { y: 0, stagger: 0.1, duration: 0.65, ease: 'power3.out' }, 'top 88%');
 
   // ── Timeline progress line
   const progress = document.getElementById('timeline-progress') || document.querySelector('.timeline-line');
@@ -748,10 +754,8 @@ function initScrollReveal() {
   if (device.isHigh) {
     const ci = document.querySelector('#contact-info');
     const cf = document.querySelector('#contact-form-wrap, .reg-form');
-    if (ci) ScrollTrigger.create({ trigger: ci, start: 'top 82%', once: true,
-      onEnter: () => gsap.fromTo(ci, { opacity: 0, x: -50 }, { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out' }) });
-    if (cf) ScrollTrigger.create({ trigger: cf, start: 'top 82%', once: true,
-      onEnter: () => gsap.fromTo(cf, { opacity: 0, x:  50 }, { opacity: 1, x: 0, duration: 0.8, ease: 'power3.out' }) });
+    if (ci) revealBatch(ci, { opacity: 0, x: -50 }, { x: 0, duration: 0.8, ease: 'power3.out' }, 'top 82%');
+    if (cf) revealBatch(cf, { opacity: 0, x:  50 }, { x: 0, duration: 0.8, ease: 'power3.out' }, 'top 82%');
   }
 
   // ── Fallback: generic .reveal elements
@@ -783,11 +787,15 @@ function initFAQ() {
       items.forEach(other => {
         if (other !== item) {
           other.classList.remove('open');
+          const oa = other.querySelector('.faq-answer, .faq-a');
+          if (oa) oa.style.maxHeight = '';
           other.querySelector('.faq-question, .faq-q')?.setAttribute('aria-expanded', 'false');
         }
       });
 
       item.classList.toggle('open', !isOpen);
+      // Size to the real content (CSS capped every answer at 200px and clipped longer ones)
+      answer.style.maxHeight = isOpen ? '' : (answer.scrollHeight + 32) + 'px';
       btn.setAttribute('aria-expanded', String(!isOpen));
 
       // Light GSAP text reveal only when opening, only on high-end
@@ -863,6 +871,7 @@ function initFormValidation() {
 
   form.addEventListener('submit', async e => {
     e.preventDefault();
+    if (btn.disabled) return;   // ignore double-submits while 'sending'
     let valid = true;
 
     Object.entries(FIELDS).forEach(([id, { check, msg }]) => {
@@ -878,13 +887,15 @@ function initFormValidation() {
     const btnText   = btn.querySelector('.btn-text')   || btn.querySelector('#btnText');
     const btnLoader = btn.querySelector('.btn-loader')  || btn.querySelector('#btnIcon');
     if (btnText)   btnText.style.display   = 'none';
-    if (btnLoader) { btnLoader.style.display = 'inline-block'; btnLoader.className += ' fa-spin'; }
+    if (btnLoader) btnLoader.style.display = 'inline-block';   // spinner is pure CSS (.btn-submit.loading); 'fa-spin' needs FontAwesome, which isn't loaded
     btn.classList.add('loading');
 
     await new Promise(r => setTimeout(r, 1600));
 
     btn.disabled = false;
     btn.classList.remove('loading');
+    if (btnText)   btnText.style.display   = '';
+    if (btnLoader) btnLoader.style.display = '';
 
     if (success) {
       form.style.display = 'none';
@@ -962,7 +973,7 @@ function initCardTilt() {
   if (device.isTouch || device.isLow || device.reducedMotion) return;
   if (typeof gsap === 'undefined') return;
 
-  const SELECTORS = '.theme-card, .about-card, .about-card, .prize-card, .glass-card';
+  const SELECTORS = '.theme-card, .about-card, .prize-card, .glass-card';
   // Inject shared shine layer CSS once
   if (!document.getElementById('shine-style')) {
     const s = document.createElement('style');
@@ -1105,30 +1116,12 @@ function initSmoothAnchorLinks() {
 ═══════════════════════════════════════════════════════ */
 function initFooterAnimation() {
   if (device.reducedMotion || typeof ScrollTrigger === 'undefined') return;
-  ScrollTrigger.batch('.footer-top > *', {
-    onEnter: batch => gsap.fromTo(batch,
-      { opacity: 0, y: 28 },
-      { opacity: 1, y: 0, stagger: 0.1, duration: 0.6, ease: 'power3.out' }),
+  const els = gsap.utils.toArray('.footer-top > *');
+  if (!els.length) return;
+  gsap.set(els, { opacity: 0, y: 28 });
+  ScrollTrigger.batch(els, {
+    onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, stagger: 0.1, duration: 0.6, ease: 'power3.out', overwrite: 'auto' }),
     start: 'top 92%', once: true,
-  });
-}
-
-/* ═══════════════════════════════════════════════════════
-   23. GLOW ORBS — CSS-driven via GSAP (once, not per frame)
-═══════════════════════════════════════════════════════ */
-function initGlowOrbs() {
-  if (device.isLow || device.reducedMotion || typeof gsap === 'undefined') return;
-  const orbs = [
-    { sel: '.glow-1', x: 40,  y: 30,  dur: 8  },
-    { sel: '.glow-2', x: -30, y: -40, dur: 10 },
-    { sel: '.glow-3', x: 0,   y: 0,   dur: 6, scale: 1.25 },
-  ];
-  orbs.forEach(({ sel, x, y, dur, scale }) => {
-    const el = document.querySelector(sel);
-    if (!el) return;
-    const props = { x, y, duration: dur, repeat: -1, yoyo: true, ease: 'sine.inOut' };
-    if (scale) props.scale = scale;
-    gsap.to(el, props);
   });
 }
 
@@ -1153,6 +1146,7 @@ function bootApp() {
   safeInit('mobileMenu',         initMobileMenu);
   safeInit('heroAnimations',     initHeroAnimations);
   safeInit('heroParallax',       initHeroParallax);
+  safeInit('heroPause',          initHeroPause);
   safeInit('countdown',          initCountdown);
   safeInit('statsCounter',       initStatsCounter);
   safeInit('scrollReveal',       initScrollReveal);
@@ -1166,5 +1160,11 @@ function bootApp() {
   safeInit('themeCardKeyboard',  initThemeCardKeyboard);
   safeInit('smoothAnchors',      initSmoothAnchorLinks);
   safeInit('footerAnimation',    initFooterAnimation);
-  safeInit('glowOrbs',           initGlowOrbs);
+
+  // Layout shifts after fonts load would leave ScrollTrigger start/end positions stale
+  if (typeof ScrollTrigger !== 'undefined') {
+    const refresh = () => ScrollTrigger.refresh();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
+    else window.addEventListener('load', refresh, { once: true });
+  }
 }
