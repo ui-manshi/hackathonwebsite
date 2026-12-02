@@ -551,45 +551,20 @@ function initHeroAnimations() {
   const countdown = document.querySelector('#countdown-wrapper, #countdownWrap');
   const heroStats = document.querySelector('#heroStats');
 
-  if (badge)    tl.fromTo(badge,    { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.7 }, 0.1);
-  if (lines.length) tl.fromTo(lines, { opacity: 0, y: 50 },  { opacity: 1, y: 0, duration: 0.85, stagger: 0.13 }, 0.25);
-  if (desc)     tl.fromTo(desc,     { opacity: 0, y: 24 },  { opacity: 1, y: 0, duration: 0.65 }, '-=0.35');
-  if (stats.length) tl.fromTo(stats, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, stagger: 0.1 }, '-=0.45');
-  if (ctas.length)  tl.fromTo(ctas,  { opacity: 0, y: 18, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, stagger: 0.1, ease: 'back.out(1.4)' }, '-=0.35');
-  if (visual)   tl.fromTo(visual,   { opacity: 0, scale: 0.8, x: 40 }, { opacity: 1, scale: 1, x: 0, duration: 1, ease: 'back.out(1.3)' }, '<-0.55');
-  if (countdown) tl.fromTo(countdown, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.65 }, '-=0.3');
-  if (heroStats) tl.fromTo(heroStats, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.65 }, '-=0.4');
+  if (badge)    tl.fromTo(badge,    { opacity: 0 }, { opacity: 1, duration: 0.7 }, 0.1);
+  if (lines.length) tl.fromTo(lines, { opacity: 0 },  { opacity: 1, duration: 0.85, stagger: 0.13 }, 0.25);
+  if (desc)     tl.fromTo(desc,     { opacity: 0 },  { opacity: 1, duration: 0.65 }, '-=0.35');
+  if (stats.length) tl.fromTo(stats, { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.1 }, '-=0.45');
+  if (ctas.length)  tl.fromTo(ctas,  { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.1, ease: 'back.out(1.4)' }, '-=0.35');
+  if (visual)   tl.fromTo(visual,   { opacity: 0 }, { opacity: 1, duration: 1, ease: 'back.out(1.3)' }, '<-0.55');
+  if (countdown) tl.fromTo(countdown, { opacity: 0 }, { opacity: 1, duration: 0.65 }, '-=0.3');
+  if (heroStats) tl.fromTo(heroStats, { opacity: 0 }, { opacity: 1, duration: 0.65 }, '-=0.4');
 }
 
 /* ═══════════════════════════════════════════════════════
    7. HERO PARALLAX (high-end + non-touch only)
    OPTIMISED: single RAF-throttled handler, CSS vars approach
 ═══════════════════════════════════════════════════════ */
-function initHeroParallax() {
-  if (device.isTouch || device.isLow || device.reducedMotion) return;
-  if (typeof gsap === 'undefined') return;
-
-  const hero   = document.getElementById('hero');
-  const visual = document.getElementById('hero-visual');
-  if (!hero || !visual) return;
-
-  // NOTE: the background orbs used to be tweened here too, but they already run a CSS
-  // keyframe animation (orbFloat) and CSS animations override inline transforms, so those
-  // tweens had no visible effect and just burned CPU on every mouse move.
-  gsap.set(visual, { transformPerspective: 800 });
-  const rotY = gsap.quickTo(visual, 'rotationY', { duration: 0.5, ease: 'power2.out' });
-  const rotX = gsap.quickTo(visual, 'rotationX', { duration: 0.5, ease: 'power2.out' });
-
-  const onMove = rafThrottle(e => {
-    const { left, top, width, height } = hero.getBoundingClientRect();
-    rotY(((e.clientX - left) / width  - 0.5) * 14);
-    rotX(-((e.clientY - top)  / height - 0.5) * 10);
-  });
-
-  hero.addEventListener('mousemove', onMove, { passive: true });
-  hero.addEventListener('mouseleave', () => { rotY(0); rotX(0); });
-}
-
 /* Pause the hero's infinite CSS animations while it is scrolled out of view */
 function initHeroPause() {
   const hero = document.getElementById('hero');
@@ -706,16 +681,17 @@ function initScrollReveal() {
   // Hide FIRST, reveal on enter. The old code used fromTo() inside onEnter, so each
   // element was fully visible until its trigger fired, then snapped to opacity 0 and
   // faded back in (a visible flash on every card/section).
-  function revealBatch(targets, from, to, start, extra) {
+  function revealBatch(targets, start, extra) {
     const els = gsap.utils.toArray(targets);
     if (!els.length) return;
-    gsap.set(els, from);
+    // Opacity only: cards never slide, scale or move into place
+    gsap.set(els, { opacity: 0 });
     ScrollTrigger.batch(els, {
       start, once: true,
       onEnter: batch => {
         if (extra) extra(batch);
         gsap.to(batch, {
-          ...to, opacity: 1, overwrite: 'auto',
+          opacity: 1, duration: 0.5, stagger: 0.06, ease: 'power1.out', overwrite: 'auto',
           onStart:    () => batch.forEach(el => { el.style.willChange = 'transform, opacity'; }),
           onComplete: () => batch.forEach(el => { el.style.willChange = 'auto'; }),
         });
@@ -723,19 +699,19 @@ function initScrollReveal() {
     });
   }
 
-  revealBatch('.about-card',  { opacity: 0, y: 50, scale: 0.95 }, { y: 0, scale: 1, stagger: 0.14, duration: 0.7,  ease: 'power3.out'     }, 'top 85%');
-  revealBatch('.theme-card',  { opacity: 0, y: 55, scale: 0.93 }, { y: 0, scale: 1, stagger: 0.10, duration: 0.65, ease: 'back.out(1.3)'  }, 'top 85%');
-  revealBatch('.timeline-item, .tl-item', { opacity: 0, x: -40 }, { x: 0, stagger: 0.12, duration: 0.65, ease: 'power3.out' }, 'top 88%',
+  revealBatch('.about-card', 'top 85%');
+  revealBatch('.theme-card', 'top 85%');
+  revealBatch('.timeline-item, .tl-item', 'top 88%',
     batch => batch.forEach(el => el.classList.add('active')));
-  revealBatch('.prize-card',  { opacity: 0, y: 60, scale: 0.9  }, { y: 0, scale: 1, stagger: 0.15, duration: 0.8,  ease: 'back.out(1.5)'  }, 'top 83%');
-  revealBatch('.special-card, .special-item', { opacity: 0, y: 35 }, { y: 0, stagger: 0.10, duration: 0.55, ease: 'power3.out' }, 'top 88%');
-  revealBatch('.faq-item',    { opacity: 0, y: 30 },              { y: 0, stagger: 0.09, duration: 0.55, ease: 'power3.out' }, 'top 88%');
+  revealBatch('.prize-card', 'top 83%');
+  revealBatch('.special-card, .special-item', 'top 88%');
+  revealBatch('.faq-item', 'top 88%');
 
   // Section headings. Previously .section-header AND the .section-tag/.section-title
   // nested inside it were each animated, so everything faded in twice.
   const headings = gsap.utils.toArray('.section-header, .section-tag, .section-title, .section-sub')
     .filter(el => el.classList.contains('section-header') || !el.closest('.section-header'));
-  revealBatch(headings, { opacity: 0, y: 30 }, { y: 0, stagger: 0.1, duration: 0.65, ease: 'power3.out' }, 'top 88%');
+  revealBatch(headings, 'top 88%');
 
   // ── Timeline progress line
   const progress = document.getElementById('timeline-progress') || document.querySelector('.timeline-line');
@@ -755,8 +731,8 @@ function initScrollReveal() {
   if (device.isHigh) {
     const ci = document.querySelector('#contact-info');
     const cf = document.querySelector('#contact-form-wrap, .reg-form');
-    if (ci) revealBatch(ci, { opacity: 0, x: -50 }, { x: 0, duration: 0.8, ease: 'power3.out' }, 'top 82%');
-    if (cf) revealBatch(cf, { opacity: 0, x:  50 }, { x: 0, duration: 0.8, ease: 'power3.out' }, 'top 82%');
+    if (ci) revealBatch(ci, 'top 82%');
+    if (cf) revealBatch(cf, 'top 82%');
   }
 
   // ── Fallback: generic .reveal elements
@@ -802,7 +778,7 @@ function initFAQ() {
       // Light GSAP text reveal only when opening, only on high-end
       if (!isOpen && device.isHigh && !device.reducedMotion && typeof gsap !== 'undefined') {
         const p = answer.querySelector('p');
-        if (p) gsap.fromTo(p, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out', delay: 0.08 });
+        if (p) gsap.fromTo(p, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power1.out', delay: 0.08 });
       }
     });
   });
@@ -902,7 +878,7 @@ function initFormValidation() {
       form.style.display = 'none';
       success.classList.add('show', 'visible');
       if (!device.reducedMotion && typeof gsap !== 'undefined') {
-        gsap.fromTo(success, { opacity: 0, scale: 0.88, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: 'back.out(1.5)' });
+        gsap.fromTo(success, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power1.out' });
       }
       launchConfetti(form.closest('.contact-form-wrap') || form.parentElement);
     }
@@ -935,88 +911,6 @@ function launchConfetti(container) {
     container.appendChild(el);
     el.addEventListener('animationend', () => el.remove(), { once: true });
   }
-}
-
-/* ═══════════════════════════════════════════════════════
-   15. MAGNETIC BUTTONS — high-end + non-touch only
-   OPTIMISED: RAF-throttled, overwrite:'auto' prevents stacking
-═══════════════════════════════════════════════════════ */
-function initMagneticButtons() {
-  if (device.isTouch || device.isLow || device.reducedMotion) return;
-  if (typeof gsap === 'undefined') return;
-
-  document.querySelectorAll('.btn-glow, .btn-primary').forEach(btn => {
-    const onMove = rafThrottle(e => {
-      const r  = btn.getBoundingClientRect();
-      const dx = (e.clientX - (r.left + r.width  / 2)) * 0.22;
-      const dy = (e.clientY - (r.top  + r.height / 2)) * 0.22;
-      btn.style.willChange = 'transform';
-      gsap.to(btn, { x: dx, y: dy, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
-    });
-
-    btn.addEventListener('mousemove', onMove, { passive: true });
-    btn.addEventListener('mouseleave', () => {
-      btn.style.willChange = 'auto';
-      gsap.to(btn, { x: 0, y: 0, duration: 0.55, ease: 'elastic.out(1, 0.4)', overwrite: 'auto' });
-    });
-  });
-}
-
-/* ═══════════════════════════════════════════════════════
-   16. 3-D CARD TILT + SHINE
-   OPTIMISED:
-   - RAF-throttled, overwrite:'auto' prevents queuing
-   - will-change set/cleared surgically
-   - skipped on touch/low-end
-   - shine via CSS var (no extra GSAP call)
-═══════════════════════════════════════════════════════ */
-function initCardTilt() {
-  if (device.isTouch || device.isLow || device.reducedMotion) return;
-  if (typeof gsap === 'undefined') return;
-
-  const SELECTORS = '.theme-card, .about-card, .prize-card, .glass-card';
-  // Inject shared shine layer CSS once
-  if (!document.getElementById('shine-style')) {
-    const s = document.createElement('style');
-    s.id = 'shine-style';
-    s.textContent = `.card-shine{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;background:radial-gradient(circle at var(--sx,50%) var(--sy,50%),rgba(255,255,255,0.07) 0%,transparent 65%);opacity:0;transition:opacity .2s;}
-    .theme-card:hover .card-shine,.about-card:hover .card-shine,.prize-card:hover .card-shine,.glass-card:hover .card-shine{opacity:1;}`;
-    document.head.appendChild(s);
-  }
-
-  document.querySelectorAll(SELECTORS).forEach(card => {
-    // Inject shine only once
-    if (!card.querySelector('.card-shine')) {
-      const shine = document.createElement('div');
-      shine.className = 'card-shine';
-      card.appendChild(shine);
-    }
-
-    const onMove = rafThrottle(e => {
-      const { left, top, width, height } = card.getBoundingClientRect();
-      const rx = ((e.clientY - top)  / height - 0.5) * -14;
-      const ry = ((e.clientX - left) / width  - 0.5) *  14;
-
-      // CSS var for shine (no extra GSAP call)
-      card.style.setProperty('--sx', ((e.clientX - left) / width  * 100).toFixed(1) + '%');
-      card.style.setProperty('--sy', ((e.clientY - top)  / height * 100).toFixed(1) + '%');
-
-      gsap.to(card, {
-        rotationX: rx, rotationY: ry,
-        transformPerspective: 700,
-        duration: 0.3, ease: 'power2.out',
-        overwrite: 'auto',
-      });
-    });
-
-    card.addEventListener('mouseenter', () => { card.style.willChange = 'transform'; });
-    card.addEventListener('mousemove', onMove, { passive: true });
-    card.addEventListener('mouseleave', () => {
-      gsap.to(card, { rotationX: 0, rotationY: 0, duration: 0.6, ease: 'elastic.out(1, 0.45)', overwrite: 'auto',
-        onComplete: () => { card.style.willChange = 'auto'; }
-      });
-    });
-  });
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1119,11 +1013,46 @@ function initFooterAnimation() {
   if (device.reducedMotion || typeof ScrollTrigger === 'undefined') return;
   const els = gsap.utils.toArray('.footer-top > *');
   if (!els.length) return;
-  gsap.set(els, { opacity: 0, y: 28 });
+  gsap.set(els, { opacity: 0 });
   ScrollTrigger.batch(els, {
-    onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, stagger: 0.1, duration: 0.6, ease: 'power3.out', overwrite: 'auto' }),
+    onEnter: batch => gsap.to(batch, { opacity: 1, stagger: 0.08, duration: 0.5, ease: 'power1.out', overwrite: 'auto' }),
     start: 'top 92%', once: true,
   });
+}
+
+/* Hero Nova Core: subtle mouse parallax via CSS variables (no GSAP, no layout) */
+function initHeroParallax() {
+  if (device.isTouch || device.isLow || device.reducedMotion) return;
+  const hero  = document.getElementById('hero');
+  const scene = document.querySelector('.orbit-scene');
+  if (!hero || !scene) return;
+
+  let tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
+  function step() {
+    cx += (tx - cx) * 0.08;
+    cy += (ty - cy) * 0.08;
+    scene.style.setProperty('--px', cx.toFixed(2) + 'deg');
+    scene.style.setProperty('--py', cy.toFixed(2) + 'deg');
+    raf = (!tabHidden && (Math.abs(tx - cx) > 0.02 || Math.abs(ty - cy) > 0.02)) ? requestAnimationFrame(step) : null;
+  }
+  const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+
+  hero.addEventListener('pointermove', e => {
+    const r = hero.getBoundingClientRect();
+    tx =  ((e.clientX - r.left) / r.width  - 0.5) * 16;
+    ty = -((e.clientY - r.top)  / r.height - 0.5) * 12;
+    kick();
+  }, { passive: true });
+  hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; kick(); });
+}
+
+/* Who We Are ecosystem: SMIL particles pause when off-screen or for reduced motion */
+function initEcosystem() {
+  const svg = document.querySelector('.about-svg');
+  if (!svg || typeof svg.pauseAnimations !== 'function') return;
+  if (device.reducedMotion) { svg.pauseAnimations(); return; }
+  if (typeof IntersectionObserver === 'undefined') return;
+  new IntersectionObserver(([en]) => en.isIntersecting ? svg.unpauseAnimations() : svg.pauseAnimations()).observe(svg);
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -1146,15 +1075,14 @@ function bootApp() {
   safeInit('navbar',             initNavbar);
   safeInit('mobileMenu',         initMobileMenu);
   safeInit('heroAnimations',     initHeroAnimations);
-  safeInit('heroParallax',       initHeroParallax);
   safeInit('heroPause',          initHeroPause);
+  safeInit('heroParallax',       initHeroParallax);
+  safeInit('ecosystem',          initEcosystem);
   safeInit('countdown',          initCountdown);
   safeInit('statsCounter',       initStatsCounter);
   safeInit('scrollReveal',       initScrollReveal);
   safeInit('faq',                initFAQ);
   safeInit('formValidation',     initFormValidation);
-  safeInit('magneticButtons',    initMagneticButtons);
-  safeInit('cardTilt',           initCardTilt);
   safeInit('backToTop',          initBackToTop);
   safeInit('scrollProgress',     initScrollProgress);
   safeInit('buttonRipple',       initButtonRipple);

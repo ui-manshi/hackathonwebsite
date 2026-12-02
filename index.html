@@ -196,18 +196,22 @@
               <i class="ri-play-circle-line" aria-hidden="true"></i> Explore Event
             </a>
           </div>
-        </div>
+        <ul class="hero-meta" aria-label="Event details">
+              <li>48-hour hackathon</li><li>New Delhi, India</li><li>Teams of 2–4</li><li>Free registration</li>
+            </ul>
+          </div>
 
         <div class="hero-visual" id="hero-visual" aria-hidden="true">
           <div class="hero-globe">
-            <div class="globe-ring ring-1"></div>
-            <div class="globe-ring ring-2"></div>
-            <div class="globe-ring ring-3"></div>
-            <div class="globe-core"><span>⬡</span></div>
-            <div class="globe-particle p1"></div>
-            <div class="globe-particle p2"></div>
-            <div class="globe-particle p3"></div>
-            <div class="globe-particle p4"></div>
+            <div class="orbit-scene">
+              <div class="globe-ring ring-1"><i class="globe-particle p1"></i></div>
+              <div class="globe-ring ring-2"><i class="globe-particle p2"></i></div>
+              <div class="globe-ring ring-3"><i class="globe-particle p3"></i><i class="globe-particle p5"></i></div>
+              <div class="globe-ring ring-4"><i class="globe-particle p4"></i></div>
+              <div class="globe-ring ring-5"></div>
+              <i class="globe-node n1"></i><i class="globe-node n2"></i><i class="globe-node n3"></i><i class="globe-node n4"></i><i class="globe-node n5"></i><i class="globe-node n6"></i>
+              <div class="globe-core"><span>⬡</span></div>
+            </div>
           </div>
         </div>
       </div>
@@ -251,7 +255,7 @@
     ═══════════════════════════════════════════ -->
     <section id="about" class="about-section section-padding" aria-labelledby="about-heading">
       <div class="container">
-        <div class="section-header">
+        <div class="about-layout"><div class="about-main"><div class="section-header">
           <span class="section-tag">Who We Are</span>
           <h2 class="section-title" id="about-heading">Why <span class="text-gradient">HackNova?</span></h2>
           <p class="section-subtitle">HackNova isn't just a hackathon — it's a launchpad for the next generation of
@@ -290,6 +294,47 @@
           </article>
         </div>
       </div>
+        <div class="about-visual">
+          <svg class="about-svg" viewBox="16 14 448 404" role="group" aria-label="HackNova innovation ecosystem: ideate, collaborate, build, launch"><defs><linearGradient id="ecoCore" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C4B5FD"/><stop offset=".55" stop-color="#8B5CF6"/><stop offset="1" stop-color="#5B3FD0"/></linearGradient>
+<radialGradient id="ecoGlow"><stop offset="0" stop-color="#8B5CF6" stop-opacity=".45"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient></defs>
+            <circle class="eco-aura" cx="240" cy="210" r="130" fill="url(#ecoGlow)"/>
+            <g class="eco-ring"><circle cx="240" cy="210" r="98"/><circle class="eco-ring-ticks" cx="240" cy="210" r="98"/></g>
+            <path id="eco-loop" class="eco-loop" d="M240 86A160 124 0 0 1 400 210A160 124 0 0 1 240 334A160 124 0 0 1 80 210A160 124 0 0 1 240 86"/>
+            <circle class="eco-flow" r="3"><animateMotion dur="16s" repeatCount="indefinite"><mpath href="#eco-loop"/></animateMotion></circle>
+            <circle class="eco-flow" r="2.4"><animateMotion dur="16s" begin="-8s" repeatCount="indefinite"><mpath href="#eco-loop"/></animateMotion></circle>
+            <g class="eco-node e1" tabindex="0" role="img" aria-label="Ideate: Spark the concept">
+              <path class="eco-spoke" id="spoke-e1" d="M240 210L240 86"/>
+              <circle class="eco-pulse" r="2.6"><animateMotion dur="3.4s" repeatCount="indefinite" begin="0s"><mpath href="#spoke-e1"/></animateMotion></circle>
+              <circle class="eco-halo" cx="240" cy="86" r="38"/><circle class="eco-disc" cx="240" cy="86" r="30"/>
+              <g class="eco-icon" transform="translate(228 74)"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.7.7 1 1.400 1 2.500h6c0-1.100.3-1.800 1-2.500A6 6 0 0 0 12 3z"/></g>
+              <text class="eco-name" x="240" y="26" text-anchor="middle">IDEATE</text>
+              <text class="eco-sub" x="240" y="41" text-anchor="middle">Spark the concept</text></g>
+            <g class="eco-node e2" tabindex="0" role="img" aria-label="Collaborate: Find your team">
+              <path class="eco-spoke" id="spoke-e2" d="M240 210L400 210"/>
+              <circle class="eco-pulse" r="2.6"><animateMotion dur="4.2s" repeatCount="indefinite" begin="1.2s"><mpath href="#spoke-e2"/></animateMotion></circle>
+              <circle class="eco-halo" cx="400" cy="210" r="38"/><circle class="eco-disc" cx="400" cy="210" r="30"/>
+              <g class="eco-icon" transform="translate(388 198)"><path d="M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1M10 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM20 19v-1a4 4 0 0 0-3-3.900M15 4.200a3.500 3.500 0 0 1 0 6.600"/></g>
+              <text class="eco-name" x="400" y="262" text-anchor="middle">COLLABORATE</text>
+              <text class="eco-sub" x="400" y="277" text-anchor="middle">Find your team</text></g>
+            <g class="eco-node e3" tabindex="0" role="img" aria-label="Build: Code it live">
+              <path class="eco-spoke" id="spoke-e3" d="M240 210L240 334"/>
+              <circle class="eco-pulse" r="2.6"><animateMotion dur="3.4s" repeatCount="indefinite" begin="0s"><mpath href="#spoke-e3"/></animateMotion></circle>
+              <circle class="eco-halo" cx="240" cy="334" r="38"/><circle class="eco-disc" cx="240" cy="334" r="30"/>
+              <g class="eco-icon" transform="translate(228 322)"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></g>
+              <text class="eco-name" x="240" y="392" text-anchor="middle">BUILD</text>
+              <text class="eco-sub" x="240" y="407" text-anchor="middle">Code it live</text></g>
+            <g class="eco-node e4" tabindex="0" role="img" aria-label="Launch: Present your build">
+              <path class="eco-spoke" id="spoke-e4" d="M240 210L80 210"/>
+              <circle class="eco-pulse" r="2.6"><animateMotion dur="4.2s" repeatCount="indefinite" begin="1.2s"><mpath href="#spoke-e4"/></animateMotion></circle>
+              <circle class="eco-halo" cx="80" cy="210" r="38"/><circle class="eco-disc" cx="80" cy="210" r="30"/>
+              <g class="eco-icon" transform="translate(68 198)"><path d="M14.500 4.500c2.500-1.700 5-1.800 6-1.500.3 1 .2 3.500-1.500 6L13 15.500 8.500 11zM8.500 11 5 10.500 8 7.500l3.500.5M13 15.500l.5 3.500 3-3-.5-3.500M5 19c0-1.700.8-3 2-3l1 1c0 1.200-1.300 2-3 2z"/></g>
+              <text class="eco-name" x="80" y="262" text-anchor="middle">LAUNCH</text>
+              <text class="eco-sub" x="80" y="277" text-anchor="middle">Present your build</text></g>
+            <g class="eco-core"><polygon class="eco-core-outer" points="286,210 263,249.800 217,249.800 194,210 217,170.200 263,170.200"/><polygon class="eco-core-hex" points="280,210 260,244.600 220,244.600 200,210 220,175.400 260,175.400"/><polygon class="eco-core-inner" points="268,210 254,234.200 226,234.200 212,210 226,185.800 254,185.800"/><polygon class="eco-core-hi" points="222,176 258,176 249,192 231,192"/><text x="240" y="215" text-anchor="middle" class="eco-core-t">HN</text></g>
+          </svg>
+        </div>
+      </div>
+</div>
     </section>
 
     <!-- ═══════════════════════════════════════════
@@ -305,7 +350,7 @@
 
         <div class="themes-grid" id="themes-grid">
           <article class="theme-card" data-theme="ai" tabindex="0" role="button"
-            aria-label="Artificial Intelligence theme — Hot Track">
+            aria-label="Artificial Intelligence theme — Hot Track"><span class="theme-num" aria-hidden="true">01</span>
             <div class="theme-icon-wrap"><i class="ri-brain-line" aria-hidden="true"></i></div>
             <h3>Artificial Intelligence</h3>
             <p>Machine learning, computer vision, NLP — build intelligent systems that think, learn, and adapt.</p>
@@ -314,7 +359,7 @@
           </article>
 
           <article class="theme-card" data-theme="web" tabindex="0" role="button"
-            aria-label="Web and App Development theme">
+            aria-label="Web and App Development theme"><span class="theme-num" aria-hidden="true">02</span>
             <div class="theme-icon-wrap"><i class="ri-global-line" aria-hidden="true"></i></div>
             <h3>Web &amp; App Dev</h3>
             <p>Create next-gen web platforms, PWAs, and mobile apps with delightful user experiences.</p>
@@ -322,7 +367,7 @@
           </article>
 
           <article class="theme-card" data-theme="blockchain" tabindex="0" role="button"
-            aria-label="Blockchain and Web3 theme">
+            aria-label="Blockchain and Web3 theme"><span class="theme-num" aria-hidden="true">03</span>
             <div class="theme-icon-wrap"><i class="ri-links-line" aria-hidden="true"></i></div>
             <h3>Blockchain &amp; Web3</h3>
             <p>Decentralized solutions, smart contracts, DeFi, NFTs — build the decentralized future.</p>
@@ -330,7 +375,7 @@
           </article>
 
           <article class="theme-card" data-theme="sustainability" tabindex="0" role="button"
-            aria-label="Sustainability Tech theme">
+            aria-label="Sustainability Tech theme"><span class="theme-num" aria-hidden="true">04</span>
             <div class="theme-icon-wrap"><i class="ri-leaf-line" aria-hidden="true"></i></div>
             <h3>Sustainability Tech</h3>
             <p>Green tech, IoT for environment, carbon tracking — hack for a planet that lives on.</p>
@@ -338,7 +383,7 @@
           </article>
 
           <article class="theme-card" data-theme="health" tabindex="0" role="button"
-            aria-label="HealthTech and BioTech theme">
+            aria-label="HealthTech and BioTech theme"><span class="theme-num" aria-hidden="true">05</span>
             <div class="theme-icon-wrap"><i class="ri-heart-pulse-line" aria-hidden="true"></i></div>
             <h3>HealthTech &amp; BioTech</h3>
             <p>Digital health, telemedicine, wearables, medical AI — technology that saves lives.</p>
@@ -346,7 +391,7 @@
           </article>
 
           <article class="theme-card" data-theme="open" tabindex="0" role="button"
-            aria-label="Open Innovation theme — Fan Favourite">
+            aria-label="Open Innovation theme — Fan Favourite"><span class="theme-num" aria-hidden="true">06</span>
             <div class="theme-icon-wrap"><i class="ri-lightbulb-flash-line" aria-hidden="true"></i></div>
             <h3>Open Innovation</h3>
             <p>No constraints. Bring your wildest idea and build the future on your own terms.</p>
@@ -445,7 +490,7 @@
           <article class="prize-card prize-second" id="prize-second" role="listitem"
             aria-label="Second place prize: 1 lakh 50 thousand rupees">
             <div class="prize-rank">2nd</div>
-            <div class="prize-medal" aria-hidden="true">🥈</div>
+            <div class="prize-medal" aria-hidden="true"><svg class="medal" viewBox="0 0 44 52"><path class="m-rib" d="M12 2h20l-5 16H17z"/><circle class="m-disc" cx="22" cy="33" r="16"/><text class="m-t" x="22" y="39" text-anchor="middle">2</text></svg></div>
             <h3>Runner Up</h3>
             <div class="prize-amount">₹1,50,000</div>
             <ul class="prize-perks" aria-label="Runner up prize perks">
@@ -461,7 +506,7 @@
             aria-label="First place prize: 3 lakh rupees">
             <div class="prize-glow-ring" aria-hidden="true"></div>
             <div class="prize-rank">1st</div>
-            <div class="prize-medal" aria-hidden="true">🥇</div>
+            <div class="prize-medal" aria-hidden="true"><svg class="medal" viewBox="0 0 44 52"><path class="m-rib" d="M12 2h20l-5 16H17z"/><circle class="m-disc" cx="22" cy="33" r="16"/><text class="m-t" x="22" y="39" text-anchor="middle">1</text></svg></div>
             <h3>Grand Winner</h3>
             <div class="prize-amount">₹3,00,000</div>
             <ul class="prize-perks" aria-label="Grand winner prize perks">
@@ -479,7 +524,7 @@
           <article class="prize-card prize-third" id="prize-third" role="listitem"
             aria-label="Third place prize: 75 thousand rupees">
             <div class="prize-rank">3rd</div>
-            <div class="prize-medal" aria-hidden="true">🥉</div>
+            <div class="prize-medal" aria-hidden="true"><svg class="medal" viewBox="0 0 44 52"><path class="m-rib" d="M12 2h20l-5 16H17z"/><circle class="m-disc" cx="22" cy="33" r="16"/><text class="m-t" x="22" y="39" text-anchor="middle">3</text></svg></div>
             <h3>Second Runner</h3>
             <div class="prize-amount">₹75,000</div>
             <ul class="prize-perks" aria-label="Second runner up prize perks">
